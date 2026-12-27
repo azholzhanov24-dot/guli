@@ -115,6 +115,9 @@
     .mini-heart.show {
       opacity: 0.92;
     }
+    .mini-hearts-layer.in-finale .mini-heart.show {
+      opacity: 0.68;
+    }
     @keyframes miniHeartFloat {
       0%, 100% { transform: translate(-50%, -50%) translateY(0px) scale(1); }
       50% { transform: translate(-50%, -50%) translateY(-10px) scale(1.08); }
@@ -127,21 +130,22 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      padding: 24px;
+      justify-content: flex-start;
+      padding: clamp(54vh, 56vh, 58vh) 20px 24px;
       pointer-events: none;
       opacity: 0;
-      transition: opacity 0.85s ease;
+      transition: opacity 0.25s ease 0s;
     }
     .question-layer.active {
       opacity: 1;
+      transition: opacity 0.9s ease 2.4s;
     }
     .no-toast {
-      min-height: 30px;
-      margin-bottom: 14px;
+      min-height: 28px;
+      margin-top: 22px;
       font-family: "Cormorant Garamond", "Palatino Linotype", Georgia, serif;
       font-style: italic;
-      font-size: clamp(20px, 4.8vw, 28px);
+      font-size: clamp(19px, 4.2vw, 25px);
       color: #ffdbe9;
       text-shadow: 0 0 16px rgba(255, 105, 165, 0.75);
       opacity: 0;
@@ -155,23 +159,14 @@
       transform: translateY(0px);
     }
     .question-title {
-      font-family: "Cormorant Garamond", "Palatino Linotype", "Book Antiqua", Georgia, serif;
-      font-style: italic;
-      font-weight: 600;
-      font-size: clamp(36px, 8vw, 62px);
-      line-height: 1.15;
-      color: #fff2f7;
-      text-align: center;
-      text-shadow: 0 0 22px rgba(255, 120, 175, 0.55), 0 0 46px rgba(255, 70, 135, 0.32);
-      margin-bottom: 44px;
-      pointer-events: none;
+      display: none;
     }
     .question-actions {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 24px;
-      min-height: 64px;
+      gap: 22px;
+      min-height: 58px;
     }
     .q-btn {
       appearance: none;
@@ -179,9 +174,9 @@
       font-family: "Cormorant Garamond", "Palatino Linotype", Georgia, serif;
       font-style: italic;
       font-weight: 600;
-      font-size: clamp(20px, 4.8vw, 26px);
+      font-size: clamp(19px, 4.4vw, 24px);
       letter-spacing: 0.04em;
-      padding: 11px 34px;
+      padding: 10px 34px;
       cursor: pointer;
       pointer-events: none;
       user-select: none;
@@ -235,25 +230,72 @@
       position: relative;
       z-index: 2;
       max-width: min(86vw, 660px);
-      padding: 0 12px;
+      padding: 0 18px;
       text-align: center;
       font-family: "Cormorant Garamond", "Palatino Linotype", "Book Antiqua", Georgia, serif;
       font-style: italic;
       font-weight: 600;
       font-size: clamp(19px, 4.3vw, 31px);
-      line-height: 1.52;
+      line-height: 1.54;
       letter-spacing: 0.015em;
       color: #fff8fb;
       text-shadow: 0 2px 16px rgba(18, 0, 10, 0.95), 0 0 26px rgba(255, 165, 205, 0.58);
       opacity: 0;
-      transform: translateY(10px) scale(0.96);
-      transition: opacity 1.3s ease 0.25s, transform 1.3s ease 0.25s;
+      transition: opacity 0.45s ease;
     }
     .finale-layer.active .finale-text {
       opacity: 1;
-      transform: translateY(0) scale(1);
       pointer-events: auto;
       cursor: pointer;
+    }
+    .f-word {
+      display: inline-block;
+      white-space: nowrap;
+    }
+    .f-char {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(3px) scale(0.90);
+      transition: opacity 0.16s ease, transform 0.20s ease;
+    }
+    .f-char.written {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    .stickman {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 66px;
+      height: 82px;
+      pointer-events: none;
+      z-index: 10;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      filter: drop-shadow(0 0 10px rgba(255, 130, 185, 0.78));
+      will-change: transform, opacity;
+    }
+    .stickman.visible {
+      opacity: 1;
+    }
+    .pen-sparks {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9;
+      overflow: hidden;
+    }
+    .pen-spark {
+      position: absolute;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      pointer-events: none;
+      animation: penSparkFade 0.65s ease-out forwards;
+    }
+    @keyframes penSparkFade {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.2); }
     }
   </style>
 </head>
@@ -264,18 +306,43 @@
   <div class="mini-hearts-layer" id="mini-hearts-layer"></div>
 
   <div class="question-layer" id="question-layer">
-    <div class="no-toast" id="no-toast"></div>
-    <h1 class="question-title" id="question-title">Прости пожалуйста</h1>
+    <h1 class="question-title" id="question-title">Прощаешь меня?</h1>
     <div class="question-actions" id="question-actions">
       <button class="q-btn q-btn-yes" id="btn-yes" type="button">Да</button>
       <button class="q-btn q-btn-no" id="btn-no" type="button">Нет</button>
     </div>
+    <div class="no-toast" id="no-toast"></div>
   </div>
 
+  <div class="pen-sparks" id="pen-sparks"></div>
   <div class="finale-layer" id="finale-layer">
-    <p class="finale-text" id="finale-text">
-      Я понимаю, почему тебе было больно и обидно. Моё недоверие это моя проблема, а не повод сомневаться в тебе. Прости, что не поддержал тебя так, как должен был. Я готов сделать всё, чтобы ты снова чувствовала себя рядом со мной спокойно
-    </p>
+    <p class="finale-text" id="finale-text" data-text="Я понимаю, почему тебе было больно и обидно. Моё недоверие это моя проблема, а не повод сомневаться в тебе. Прости, что не поддержал тебя так, как должен был. Я готов сделать всё, чтобы ты снова чувствовала себя рядом со мной спокойно"></p>
+    <svg class="stickman" id="stickman" viewBox="0 0 80 100" aria-hidden="true">
+      <!-- Tiny celebratory heart above head when done -->
+      <path id="sm-heart" d="M40 11 C39 10.4 33 6.2 33 3.0 C33 1.2 34.4 0 36.2 0 C37.6 0 39 0.9 40 2.0 C41 0.9 42.4 0 43.8 0 C45.6 0 47 1.2 47 3.0 C47 6.2 41 10.4 40 11 Z" fill="#ff78b0" opacity="0" style="transition:opacity 0.5s ease" />
+      <!-- Head -->
+      <g id="sm-head">
+        <circle cx="42" cy="24" r="10.5" fill="rgba(255, 160, 200, 0.14)" stroke="#fff4f9" stroke-width="2.6" />
+        <circle cx="38" cy="24.5" r="1.2" fill="#fff4f9" />
+        <circle cx="44" cy="24.5" r="1.2" fill="#fff4f9" />
+        <circle cx="37" cy="27.2" r="1.6" fill="#ff82b2" opacity="0.7" />
+        <circle cx="45" cy="27.2" r="1.6" fill="#ff82b2" opacity="0.7" />
+      </g>
+      <!-- Torso -->
+      <path d="M42 35 Q40 49 42 63" fill="none" stroke="#fff4f9" stroke-width="2.6" stroke-linecap="round" />
+      <!-- Legs -->
+      <path id="sm-leg-l" d="M42 63 L34 86" fill="none" stroke="#fff4f9" stroke-width="2.6" stroke-linecap="round" />
+      <path id="sm-leg-r" d="M42 63 L51 86" fill="none" stroke="#fff4f9" stroke-width="2.6" stroke-linecap="round" />
+      <!-- Back arm -->
+      <path id="sm-arm-l" d="M41 42 Q52 49 56 57" fill="none" stroke="#fff4f9" stroke-width="2.4" stroke-linecap="round" />
+      <!-- Writing arm + glowing magic quill -->
+      <g id="sm-arm-pen">
+        <path d="M41 42 Q28 45 19 39" fill="none" stroke="#fff4f9" stroke-width="2.5" stroke-linecap="round" />
+        <line x1="22" y1="44" x2="7" y2="31" stroke="#ffd88c" stroke-width="2.3" stroke-linecap="round" />
+        <circle cx="7" cy="31" r="3.4" fill="#ffeaa8" opacity="0.85" />
+        <circle cx="7" cy="31" r="1.8" fill="#ffffff" />
+      </g>
+    </svg>
   </div>
 
   <div class="controls" id="controls">
@@ -1096,7 +1163,7 @@
       function buildTextAndHeart() {
         const off = document.createElement('canvas');
         const W = 1280;
-        const H = 390;
+        const H = 510;
         off.width = W;
         off.height = H;
         const ctx = off.getContext('2d');
@@ -1106,17 +1173,21 @@
         ctx.textBaseline = 'middle';
 
         const lines = [
-          { text: 'Прости меня, Жансел',   size: 74, y: 92,  weight: '600' },
-          { text: 'Я сожалею о вчерашнем', size: 62, y: 192, weight: '500' },
-          { text: 'и очень люблю тебя',    size: 62, y: 290, weight: '500' }
+          { text: 'Прости меня, Жансел',   size: 74, y: 88,  weight: '600' },
+          { text: 'Я сожалею о вчерашнем', size: 62, y: 184, weight: '500' },
+          { text: 'и очень люблю тебя',    size: 62, y: 280, weight: '500' },
+          { text: 'Прощаешь меня?',        size: 48, y: 388, weight: '500' }
         ];
 
-        const textCenterX = W * 0.48;
+        const textCenterX = W * 0.50;
         let maxTextHalfW = 0;
-        for (const ln of lines) {
+        let line3HalfW = 0;
+        for (let idxL = 0; idxL < lines.length; idxL++) {
+          const ln = lines[idxL];
           ctx.font = `italic ${ln.weight} ${ln.size}px "Cormorant Garamond", "Palatino Linotype", "Book Antiqua", Georgia, serif`;
           const m = ctx.measureText(ln.text);
           maxTextHalfW = Math.max(maxTextHalfW, m.width * 0.5);
+          if (idxL === 2) line3HalfW = m.width * 0.5;
           ctx.fillStyle = '#ffffff';
           ctx.fillText(ln.text, textCenterX, ln.y);
         }
@@ -1128,6 +1199,7 @@
         const step = 2;
 
         for (let py = 0; py < H; py += step) {
+          const isQuestion = py >= 332;
           for (let px = 0; px < W; px += step) {
             const a = img[(py * W + px) * 4 + 3];
             if (a > 36) {
@@ -1136,43 +1208,49 @@
               const ly = (H * 0.5 - py) * scale;
               const lz = (Math.random() - 0.5) * 0.025;
 
-              const lineT = py / H;
-              let col = mixRGB([1.0, 0.90, 0.95], [1.0, 0.72, 0.85], lineT * 0.7 + 0.15 * Math.sin(px * 0.01));
-              col = mixRGB(col, [1.0, 0.94, 0.78], 0.24 * (1.0 - lineT));
+              let col;
+              if (isQuestion) {
+                col = mixRGB([1.0, 0.88, 0.94], [1.0, 0.72, 0.86], 0.35 + 0.25 * Math.sin(px * 0.012));
+              } else {
+                const lineT = py / 340;
+                col = mixRGB([1.0, 0.90, 0.95], [1.0, 0.72, 0.85], lineT * 0.7 + 0.15 * Math.sin(px * 0.01));
+                col = mixRGB(col, [1.0, 0.94, 0.78], 0.24 * (1.0 - lineT));
+              }
 
               rawPts.push(
                 lx, ly, lz,
                 col[0], col[1], col[2],
-                1.35 + 1.05 * alphaNorm,
-                0.0,
-                alphaNorm,
+                isQuestion ? (1.18 + 0.90 * alphaNorm) : (1.35 + 1.05 * alphaNorm),
+                isQuestion ? 2.0 : 0.0,
+                alphaNorm * (isQuestion ? 0.92 : 1.0),
                 Math.random()
               );
             }
           }
         }
 
-        // Subtle soft halo stardust around letters
-        const textHaloCount = 850;
+        // Subtle soft halo stardust around letters (preserving kind 0.0 vs 2.0)
+        const textHaloCount = 950;
         const existingTextPts = rawPts.length / 10;
         for (let i = 0; i < textHaloCount && existingTextPts > 0; i++) {
           const idx = Math.floor(Math.random() * existingTextPts) * 10;
+          const kind = rawPts[idx + 7];
           rawPts.push(
-            rawPts[idx] + (Math.random() - 0.5) * 0.06,
-            rawPts[idx + 1] + (Math.random() - 0.5) * 0.06,
+            rawPts[idx] + (Math.random() - 0.5) * 0.055,
+            rawPts[idx + 1] + (Math.random() - 0.5) * 0.055,
             rawPts[idx + 2] - 0.03,
             1.0, 0.65, 0.82,
-            2.5 + Math.random() * 1.6,
-            0.0,
-            0.22,
+            (kind > 1.5 ? 2.1 : 2.5) + Math.random() * 1.4,
+            kind,
+            0.20,
             Math.random()
           );
         }
 
-        // Seamless Volumetric 3D Pulsing Heart (uniform jittered fill + smooth polygon distance field)
-        const heartScale = 0.27;
-        const hcX = (textCenterX + maxTextHalfW - W * 0.5) * scale + 0.36;
-        const hcY = (H * 0.5 - 224) * scale;
+        // Seamless Volumetric 3D Pulsing Heart nestled harmoniously right after line 3 ("и очень люблю тебя ♥")
+        const heartScale = 0.165;
+        const hcX = (textCenterX + line3HalfW - W * 0.5) * scale + 0.25;
+        const hcY = (H * 0.5 - 276) * scale;
 
         function heartXY(u) {
           const s = Math.sin(u);
@@ -1304,7 +1382,6 @@
           }
         }
 
-        // Compute exact bounding box and center the combined (text + 3D heart) unit at x=0, y=0
         let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
         for (let i = 0; i < rawPts.length; i += 10) {
           const x = rawPts[i];
@@ -1314,7 +1391,8 @@
           if (y < minY) minY = y;
           if (y > maxY) maxY = y;
         }
-        const cx = (minX + maxX) * 0.5;
+        // Keep horizontal center anchored at x = 0 so the 3 text lines align on the exact screen center axis
+        const cx = 0.0;
         const cy = (minY + maxY) * 0.5;
         for (let i = 0; i < rawPts.length; i += 10) {
           rawPts[i]     -= cx;
@@ -1629,6 +1707,7 @@
         uniform mat4 uProj;
         uniform float uTime;
         uniform float uReveal;
+        uniform float uQuestionTime;
         uniform float uScale;
         uniform vec2 uOffset;
         uniform vec3 uHeartCenter;
@@ -1639,8 +1718,14 @@
         varying float vIsHeart;
 
         void main() {
-          float delay = aSeed * 0.32 + aIsHeart * 0.08;
-          float prog = clamp((uReveal - delay * 0.38) / 0.62, 0.0, 1.0);
+          float prog = 0.0;
+          if (aIsHeart > 1.5) {
+            // Lower "Прощаешь меня?" appears smoothly ~2.0s after upper text so she reads the apology first
+            prog = clamp((uQuestionTime - 1.9 - aSeed * 0.35) / 0.85, 0.0, 1.0) * smoothstep(0.0, 0.25, uReveal);
+          } else {
+            float delay = aSeed * 0.32 + aIsHeart * 0.08;
+            prog = clamp((uReveal - delay * 0.38) / 0.62, 0.0, 1.0);
+          }
 
           if (prog <= 0.001) {
             gl_PointSize = 0.0;
@@ -1651,9 +1736,9 @@
           float ease = 1.0 - pow(1.0 - prog, 3.0);
           vec3 p = aPos;
 
-          // Heartbeat pulse + gentle 3D rotation for the volumetric heart
+          // Heartbeat pulse + gentle 3D rotation ONLY for the volumetric heart (aIsHeart == 1.0)
           float beat = 0.0;
-          if (aIsHeart > 0.5) {
+          if (aIsHeart > 0.5 && aIsHeart < 1.5) {
             vec3 hc = uHeartCenter;
             vec3 rel = p - hc;
 
@@ -1665,12 +1750,10 @@
             float pulse = 1.0 + 0.12 * beat;
             rel *= pulse;
 
-            // Gentle 3D yaw so the 3D volume of the heart reads cleanly without blurring silhouette
             float yaw = sin(uTime * 0.85) * 0.32;
             float cy = cos(yaw), sy = sin(yaw);
             rel.xz = vec2(rel.x * cy - rel.z * sy, rel.x * sy + rel.z * cy);
 
-            // Slight tilt toward viewer
             float tilt = 0.14;
             float ct = cos(tilt), st = sin(tilt);
             rel.yz = vec2(rel.y * ct - rel.z * st, rel.y * st + rel.z * ct);
@@ -1699,9 +1782,10 @@
           float shimmer = 0.90 + 0.18 * sin(uTime * 3.0 + aSeed * 35.0);
           gl_PointSize = clamp((aSize * uScale * uPointScale * (1.0 + 0.25 * (1.0 - ease))) / dist, 1.1, 10.0);
 
-          vCol = aCol * (1.0 + (aIsHeart > 0.5 ? 0.16 : 0.24) * beat) * shimmer;
+          float isH = (aIsHeart > 0.5 && aIsHeart < 1.5) ? 1.0 : 0.0;
+          vCol = aCol * (1.0 + (isH > 0.5 ? 0.16 : 0.24) * beat) * shimmer;
           vAlpha = aAlpha * ease;
-          vIsHeart = aIsHeart;
+          vIsHeart = isH;
         }
       `;
 
@@ -2005,12 +2089,12 @@
       let userPitch = 0.24;
       let userDist = 0.0;
 
-      let sceneStage = 'bouquet'; // 'bouquet' | 'message' | 'question' | 'finale'
+      let sceneStage = 'bouquet'; // 'bouquet' | 'question' | 'finale'
       let textVisible = false;
       let textMix = 0.0;
       let bouquetFade = 1.0;
       let hintDismissed = false;
-      let messageHoldStartMs = null;
+      let questionStartMs = null;
       let finaleStartMs = null;
       let finaleMix = 0.0;
       let noAttempts = 0;
@@ -2024,6 +2108,7 @@
       let lastPhraseIdx = -1;
 
       const bouquetHitBox = { minX: 0, maxX: window.innerWidth, minY: 0, maxY: window.innerHeight };
+      const mainTextHitBox = { left: 0, right: window.innerWidth, top: 0, bottom: window.innerHeight * 0.45 };
 
       const btnReplay        = document.getElementById('btn-replay');
       const btnAuto          = document.getElementById('btn-auto');
@@ -2036,25 +2121,179 @@
       const btnYes           = document.getElementById('btn-yes');
       const btnNo            = document.getElementById('btn-no');
       const finaleLayer      = document.getElementById('finale-layer');
+      const finaleTextEl     = document.getElementById('finale-text');
+      const stickmanEl       = document.getElementById('stickman');
+      const smHead           = document.getElementById('sm-head');
+      const smLegL           = document.getElementById('sm-leg-l');
+      const smLegR           = document.getElementById('sm-leg-r');
+      const smArmPen         = document.getElementById('sm-arm-pen');
+      const smHeart          = document.getElementById('sm-heart');
+      const penSparksEl      = document.getElementById('pen-sparks');
+
+      // Prepare word/character spans for piece-by-piece stickman writing
+      const finaleRawText = finaleTextEl.dataset.text || '';
+      const finaleCharEls = [];
+      (function buildFinaleSpans() {
+        finaleTextEl.textContent = '';
+        const words = finaleRawText.split(' ');
+        words.forEach((word, wIdx) => {
+          const wSpan = document.createElement('span');
+          wSpan.className = 'f-word';
+          for (const ch of word) {
+            const cSpan = document.createElement('span');
+            cSpan.className = 'f-char';
+            cSpan.textContent = ch;
+            wSpan.appendChild(cSpan);
+            finaleCharEls.push(cSpan);
+          }
+          finaleTextEl.appendChild(wSpan);
+          if (wIdx < words.length - 1) {
+            finaleTextEl.appendChild(document.createTextNode(' '));
+          }
+        });
+      })();
+
+      let finaleTypingActive = false;
+      let finaleRevealedIdx = 0;
+      let nextCharAtMs = 0;
+      let smX = window.innerWidth * 0.5;
+      let smY = window.innerHeight * 0.45;
+      let smLastTargetY = 0;
+      let smHop = 0;
+      let smSparkCounter = 0;
+
+      function spawnPenSpark(x, y) {
+        const dot = document.createElement('div');
+        dot.className = 'pen-spark';
+        const isGold = Math.random() < 0.55;
+        dot.style.background = isGold ? '#ffe39a' : '#ff8ec2';
+        dot.style.boxShadow = isGold ? '0 0 8px #ffd270' : '0 0 8px #ff6ba8';
+        dot.style.left = x + 'px';
+        dot.style.top = y + 'px';
+        dot.style.setProperty('--dx', ((Math.random() - 0.5) * 28).toFixed(1) + 'px');
+        dot.style.setProperty('--dy', (-10 - Math.random() * 22).toFixed(1) + 'px');
+        penSparksEl.appendChild(dot);
+        setTimeout(() => dot.remove(), 660);
+      }
+
+      function stopFinaleWriting() {
+        finaleTypingActive = false;
+        finaleRevealedIdx = 0;
+        stickmanEl.classList.remove('visible');
+        smHeart.setAttribute('opacity', '0');
+        penSparksEl.innerHTML = '';
+        for (let i = 0; i < finaleCharEls.length; i++) {
+          finaleCharEls[i].classList.remove('written');
+        }
+      }
+
+      function startFinaleWriting() {
+        stopFinaleWriting();
+        finaleTypingActive = true;
+        finaleRevealedIdx = 0;
+        nextCharAtMs = performance.now() + 380;
+        if (finaleCharEls.length > 0) {
+          const r0 = finaleCharEls[0].getBoundingClientRect();
+          smX = clamp(r0.left - 6, 8, window.innerWidth - 70);
+          smY = r0.bottom - r0.height * 0.28 - 26;
+          smLastTargetY = smY;
+        }
+        stickmanEl.style.transform = `translate3d(${smX.toFixed(1)}px, ${smY.toFixed(1)}px, 0)`;
+        stickmanEl.classList.add('visible');
+      }
+
+      function updateStickmanWriting(nowMs) {
+        if (sceneStage !== 'finale' || !finaleTypingActive || finaleCharEls.length === 0) return;
+        const sec = nowMs * 0.001;
+
+        while (finaleRevealedIdx < finaleCharEls.length && nowMs >= nextCharAtMs) {
+          const el = finaleCharEls[finaleRevealedIdx];
+          el.classList.add('written');
+          const ch = el.textContent;
+          let stepMs = 34;
+          if (ch === '.') stepMs = 340;
+          else if (ch === ',') stepMs = 150;
+          nextCharAtMs += stepMs;
+
+          smSparkCounter++;
+          if (smSparkCounter % 3 === 0) {
+            const r = el.getBoundingClientRect();
+            spawnPenSpark(r.right, r.top + r.height * 0.45);
+          }
+          finaleRevealedIdx++;
+        }
+
+        const isDone = finaleRevealedIdx >= finaleCharEls.length;
+        const trackIdx = Math.min(finaleRevealedIdx, finaleCharEls.length - 1);
+        const r = finaleCharEls[trackIdx].getBoundingClientRect();
+
+        let tx, ty;
+        if (!isDone) {
+          tx = clamp(r.right - 4, 8, window.innerWidth - 70);
+          ty = r.bottom - r.height * 0.28 - 26;
+          if (ty - smLastTargetY > 14) {
+            smHop = 1.0;
+          }
+          smLastTargetY = ty;
+        } else {
+          tx = clamp(r.right + 14, 16, window.innerWidth - 74);
+          ty = r.bottom - 20;
+          smHeart.setAttribute('opacity', '1');
+        }
+
+        smX += (tx - smX) * 0.28;
+        smY += (ty - smY) * 0.24;
+        smHop *= 0.86;
+        const hopY = -Math.sin(smHop * Math.PI) * 8.0;
+        const walkBob = isDone ? Math.sin(sec * 2.6) * 2.0 : -Math.abs(Math.sin(sec * 11.0)) * 3.0;
+
+        stickmanEl.style.transform = `translate3d(${smX.toFixed(1)}px, ${(smY + hopY + walkBob).toFixed(1)}px, 0)`;
+
+        if (!isDone) {
+          const penSwing = Math.sin(sec * 26.0) * 14.0;
+          const legSwing = Math.sin(sec * 11.0) * 13.0;
+          const headNod  = Math.sin(sec * 7.5) * 5.0;
+          smArmPen.setAttribute('transform', `rotate(${penSwing.toFixed(1)} 41 42)`);
+          smLegL.setAttribute('transform', `rotate(${legSwing.toFixed(1)} 42 63)`);
+          smLegR.setAttribute('transform', `rotate(${(-legSwing).toFixed(1)} 42 63)`);
+          smHead.setAttribute('transform', `rotate(${headNod.toFixed(1)} 42 24)`);
+        } else {
+          const wave = Math.sin(sec * 3.8) * 11.0 + 18.0;
+          const headTilt = Math.sin(sec * 2.2) * 4.0;
+          smArmPen.setAttribute('transform', `rotate(${wave.toFixed(1)} 41 42)`);
+          smLegL.setAttribute('transform', 'rotate(0 42 63)');
+          smLegR.setAttribute('transform', 'rotate(0 42 63)');
+          smHead.setAttribute('transform', `rotate(${headTilt.toFixed(1)} 42 24)`);
+        }
+      }
 
       let animStartMs = performance.now();
+      let finaleHeartTimers = [];
+
+      function clearFinaleHeartTimers() {
+        finaleHeartTimers.forEach(t => clearTimeout(t));
+        finaleHeartTimers = [];
+      }
 
       function resetInteractiveStages() {
         sceneStage = 'bouquet';
         textVisible = false;
         textMix = 0.0;
         bouquetFade = 1.0;
-        messageHoldStartMs = null;
+        questionStartMs = null;
         finaleStartMs = null;
         finaleMix = 0.0;
         noAttempts = 0;
         lastPhraseIdx = -1;
+        clearFinaleHeartTimers();
         if (toastTimer) {
           clearTimeout(toastTimer);
           toastTimer = null;
         }
         questionLayer.classList.remove('active');
         finaleLayer.classList.remove('active');
+        miniHeartsLayer.classList.remove('in-finale');
+        stopFinaleWriting();
         noToastEl.classList.remove('show');
         noToastEl.textContent = '';
         btnYes.style.transform = 'scale(1)';
@@ -2067,15 +2306,7 @@
         miniHeartsLayer.innerHTML = '';
       }
 
-      function enterQuestionScene() {
-        if (sceneStage !== 'message') return;
-        sceneStage = 'question';
-        textVisible = false;
-        messageHoldStartMs = null;
-        questionLayer.classList.add('active');
-      }
-
-      function spawnMiniHeart() {
+      function spawnMiniHeart(allowCenter = false) {
         const el = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
         el.setAttribute('viewBox', '0 0 28 26');
         el.setAttribute('class', 'mini-heart');
@@ -2086,12 +2317,12 @@
         path.setAttribute('stroke-width', '1');
         el.appendChild(path);
 
-        // Place gracefully around the viewport avoiding the very center
+        // Place gracefully around the viewport (avoiding button center during question stage)
         const w = window.innerWidth;
         const h = window.innerHeight;
         let x = 24 + Math.random() * Math.max(40, w - 48);
         let y = 28 + Math.random() * Math.max(60, h - 100);
-        if (Math.abs(x - w * 0.5) < w * 0.16 && Math.abs(y - h * 0.5) < h * 0.14) {
+        if (!allowCenter && Math.abs(x - w * 0.5) < w * 0.16 && Math.abs(y - h * 0.5) < h * 0.14) {
           y = y < h * 0.5 ? Math.max(28, h * 0.18) : Math.min(h - 90, h * 0.80);
         }
         const sz = 18 + Math.random() * 14;
@@ -2144,7 +2375,7 @@
         const maxTop = Math.max(padTop, h - rect.height - padBottom);
 
         const yesRect = btnYes.getBoundingClientRect();
-        const titleRect = questionTitle.getBoundingClientRect();
+        const toastRect = noToastEl.getBoundingClientRect();
 
         let bestX = padX + Math.random() * (maxLeft - padX);
         let bestY = padTop + Math.random() * (maxTop - padTop);
@@ -2158,14 +2389,19 @@
             cx + rect.width > yesRect.left - 22 &&
             cy < yesRect.bottom + 22 &&
             cy + rect.height > yesRect.top - 22;
-          const overlapsTitle =
-            cx < titleRect.right + 14 &&
-            cx + rect.width > titleRect.left - 14 &&
-            cy < titleRect.bottom + 14 &&
-            cy + rect.height > titleRect.top - 14;
+          const overlapsToast =
+            cx < toastRect.right + 16 &&
+            cx + rect.width > toastRect.left - 16 &&
+            cy < toastRect.bottom + 16 &&
+            cy + rect.height > toastRect.top - 16;
+          const overlapsMainText =
+            cx < mainTextHitBox.right + 14 &&
+            cx + rect.width > mainTextHitBox.left - 14 &&
+            cy < mainTextHitBox.bottom + 14 &&
+            cy + rect.height > mainTextHitBox.top - 14;
           const distFromPrev = Math.hypot(cx - rect.left, cy - rect.top);
 
-          if (!overlapsYes && !overlapsTitle && distFromPrev > 85) {
+          if (!overlapsYes && !overlapsToast && !overlapsMainText && distFromPrev > 85) {
             bestX = cx;
             bestY = cy;
             break;
@@ -2206,9 +2442,21 @@
           clearTimeout(toastTimer);
           toastTimer = null;
         }
+        noToastEl.classList.remove('show');
+        noToastEl.textContent = '';
         questionLayer.classList.remove('active');
-        miniHeartsLayer.style.opacity = '0';
+        miniHeartsLayer.classList.add('in-finale');
+        miniHeartsLayer.style.opacity = '1';
+        clearFinaleHeartTimers();
+        const existingCount = miniHeartsLayer.querySelectorAll('.mini-heart').length;
+        const needHearts = Math.max(0, 16 - existingCount);
+        for (let i = 0; i < needHearts; i++) {
+          finaleHeartTimers.push(setTimeout(() => {
+            if (sceneStage === 'finale') spawnMiniHeart(true);
+          }, i * 85));
+        }
         finaleLayer.classList.add('active');
+        startFinaleWriting();
       });
 
       finaleLayer.addEventListener('click', () => {
@@ -2280,7 +2528,7 @@
 
       window.addEventListener('pointermove', (e) => {
         if (e.target === canvas && pointers.size === 0) {
-          canvas.style.cursor = (sceneStage === 'message' || (sceneStage === 'bouquet' && isInsideBouquet(e.clientX, e.clientY))) ? 'pointer' : 'grab';
+          canvas.style.cursor = (sceneStage === 'bouquet' && isInsideBouquet(e.clientX, e.clientY)) ? 'pointer' : 'grab';
         }
         if (!pointers.has(e.pointerId)) return;
         pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -2316,15 +2564,12 @@
           const elapsed = performance.now() - tapCandidate.time;
           if (tapCandidate.moved <= 7 && elapsed < 500) {
             if (sceneStage === 'bouquet' && isInsideBouquet(e.clientX, e.clientY)) {
-              sceneStage = 'message';
+              sceneStage = 'question';
+              questionStartMs = performance.now();
               textVisible = true;
-              messageHoldStartMs = null;
               hintDismissed = true;
               hintEl.classList.remove('visible');
-            } else if (sceneStage === 'message') {
-              sceneStage = 'bouquet';
-              textVisible = false;
-              messageHoldStartMs = null;
+              questionLayer.classList.add('active');
             } else if (sceneStage === 'finale') {
               const keepFade = bouquetFade;
               resetInteractiveStages();
@@ -2510,17 +2755,13 @@
         const dt = Math.min(0.05, Math.max(0.001, t - prevTime));
         prevTime = t;
 
-        // Smoothly cross-fade between bouquet and centered text + heart, and run 7s timer to Question scene
-        if (sceneStage === 'message') {
+        updateStickmanWriting(nowMs);
+
+        // Smoothly cross-fade between bouquet and combined text+heart+question screen
+        if (sceneStage === 'question') {
           bouquetFade = Math.max(0.0, bouquetFade - dt * 1.15);
           if (bouquetFade < 0.78) {
-            textMix = Math.min(1.0, textMix + dt * 0.80);
-          }
-          if (textMix >= 0.65 && messageHoldStartMs === null) {
-            messageHoldStartMs = nowMs;
-          }
-          if (messageHoldStartMs !== null && (nowMs - messageHoldStartMs) >= 7000) {
-            enterQuestionScene();
+            textMix = Math.min(1.0, textMix + dt * 0.85);
           }
         } else if (sceneStage === 'bouquet') {
           textMix = Math.max(0.0, textMix - dt * 1.40);
@@ -2528,7 +2769,7 @@
             bouquetFade = Math.min(1.0, bouquetFade + dt * 0.88);
           }
         } else {
-          // 'question' or 'finale': keep bouquet hidden & smoothly fade out 3D particle message
+          // 'finale': keep bouquet & upper WebGL message hidden
           bouquetFade = Math.max(0.0, bouquetFade - dt * 1.4);
           textMix = Math.max(0.0, textMix - dt * 1.6);
         }
@@ -2654,7 +2895,7 @@
         bindAttr(progGlow, 'aAlpha', glowAlphaVBO, 1);
         gl.drawArrays(gl.POINTS, 0, GLOW_TOTAL);
 
-        // C. Glowing 3D Cyrillic Text & Pulsing 3D Heart (centered in place of bouquet)
+        // C. Glowing 3D Cyrillic Text, Pulsing 3D Heart & Staggered "Прощаешь меня?"
         if (textHeartCount > 0 && textMix > 0.002) {
           gl.disable(gl.DEPTH_TEST);
           resetAttribs();
@@ -2664,15 +2905,29 @@
           const halfH = zText * Math.tan(fovY * 0.5);
           const halfW = halfH * aspect;
           const fitScale = Math.min(
-            isPortrait ? 1.24 : 1.42,
+            isPortrait ? 1.12 : 1.24,
             (halfW * 1.82) / Math.max(0.5, textHeartLocalWidth),
-            (halfH * 1.15) / Math.max(0.3, textHeartLocalHeight)
+            (halfH * 0.72) / Math.max(0.3, textHeartLocalHeight)
           );
-          const yOff = 0.0;
+          const yOff = halfH * (isPortrait ? 0.16 : 0.20);
+          const qTime = questionStartMs ? (nowMs - questionStartMs) * 0.001 : 0.0;
+
+          // Update screen-space bounding box of WebGL text+heart+question so "Нет" never overlaps it
+          const wCSS = window.innerWidth;
+          const hCSS = window.innerHeight;
+          const halfBoxW = (textHeartLocalWidth * 0.5 * fitScale / halfW) * (wCSS * 0.5);
+          const halfBoxH = (textHeartLocalHeight * 0.5 * fitScale / halfH) * (hCSS * 0.5);
+          const centerY = (0.5 - (yOff / halfH) * 0.5) * hCSS;
+          mainTextHitBox.left   = wCSS * 0.5 - halfBoxW;
+          mainTextHitBox.right  = wCSS * 0.5 + halfBoxW;
+          mainTextHitBox.top    = centerY - halfBoxH;
+          mainTextHitBox.bottom = centerY + halfBoxH;
+          questionLayer.style.paddingTop = Math.round(mainTextHitBox.bottom + (isPortrait ? 24 : 30)) + 'px';
 
           gl.uniformMatrix4fv(gl.getUniformLocation(progTextHeart, 'uProj'), false, proj);
           gl.uniform1f(gl.getUniformLocation(progTextHeart, 'uTime'), t);
           gl.uniform1f(gl.getUniformLocation(progTextHeart, 'uReveal'), textMix);
+          gl.uniform1f(gl.getUniformLocation(progTextHeart, 'uQuestionTime'), qTime);
           gl.uniform1f(gl.getUniformLocation(progTextHeart, 'uScale'), fitScale);
           gl.uniform2f(gl.getUniformLocation(progTextHeart, 'uOffset'), 0.0, yOff);
           gl.uniform3fv(gl.getUniformLocation(progTextHeart, 'uHeartCenter'), heartCenterLocal);
